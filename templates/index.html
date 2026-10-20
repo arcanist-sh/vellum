@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{#- Home page. Every section is driven by [extra.home] in config.toml and left out when it has no data:
+    hero (title, lead, actions, install line), cards, statement, recent posts, FAQ. Markdown in content/_index.md,
+    if any, is rendered after the hero. -#}
+
+{% block body_class %}home{% endblock body_class %}
+
+{% block head %}
+{%- set h = config.extra.home -%}
+{% if h.faq %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for item in h.faq %}{"@type":"Question","name":{{ item.question | json_encode | safe }},"acceptedAnswer":{"@type":"Answer","text":{{ item.answer | json_encode | safe }}}}{% if not loop.last %},{% endif %}{% endfor %}]}</script>
+{% endif %}
+{% endblock head %}
+
+{% block content %}
+{%- set h = config.extra.home -%}
+{%- set effect = h.effect | default(value="julia") -%}
+<section class="home-hero" aria-labelledby="home-title">
+    {% if effect == "julia" or effect == "plasma" %}<canvas class="home-hero__fx home-hero__fx--{{ effect }}" data-fx="{{ effect }}" aria-hidden="true"></canvas>{% endif %}
+    <div class="container">
+        <h1 id="home-title" class="home-hero__title">{% if h.title %}{{ h.title | safe }}{% else %}{{ config.title | default(value="") }}{% endif %}</h1>
+        {% if h.lead %}<p class="home-hero__lead">{{ h.lead | safe }}</p>{% elif config.description %}<p class="home-hero__lead">{{ config.description }}</p>{% endif %}
+        {% if h.actions %}
+        <div class="home-hero__actions">
+            {% for a in h.actions %}
+            <a class="btn{% if a.primary %} btn--primary{% endif %}" href="{% if a.url is starting_with('/') %}{{ get_url(path=a.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ a.url | safe }}{% endif %}"{% if a.external %} rel="noopener"{% endif %}>{{ a.text }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if h.install %}
+        <div class="home-install">
+            <code id="home-install-cmd">{{ h.install }}</code>
+            <button type="button" class="home-install__copy" data-copy="home-install-cmd">Copy</button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if section.content %}
+<section class="home-section">
+    <div class="container">
+        <span class="home-label">{{ section.extra.label | default(value="About") }}</span>
+        <div class="home-section__body prose">{{ section.content | safe }}</div>
+    </div>
+</section>
+{% endif %}
+
+{% if h.cards %}
+<section class="home-section" aria-labelledby="home-cards">
+    <div class="container">
+        <h2 id="home-cards" class="home-label">{{ h.cards_label | default(value="") }}</h2>
+        <div class="home-cards home-section__body{% if h.cards | length == 1 %} home-cards--one{% elif h.cards | length >= 3 %} home-cards--three{% endif %}">
+            {% for card in h.cards %}
+            {%- set tag = "div" %}{% if card.url %}{% set tag = "a" %}{% endif -%}
+            <{{ tag }} class="home-card"{% if card.url %} href="{% if card.url is starting_with('/') %}{{ get_url(path=card.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ card.url | safe }}{% endif %}"{% endif %}{% if card.accent %} style="--card: {{ card.accent }}"{% endif %}>
+                {% if card.name or card.icon %}<span class="home-card__name">{% if card.icon %}{{ card.icon | safe }}{% endif %}{% if card.name %}<span>{{ card.name }}</span>{% endif %}</span>{% endif %}
+                {% if card.title %}<h3 class="home-card__title">{{ card.title }}</h3>{% endif %}
+                {% if card.description %}<p class="home-card__desc">{{ card.description | safe }}</p>{% endif %}
+                {% if card.stat %}<div class="home-card__stat"><strong>{{ card.stat }}</strong>{% if card.stat_label %}<span>{{ card.stat_label }}</span>{% endif %}</div>{% endif %}
+                {% if card.url %}<span class="home-more">{{ card.more | default(value="Learn more") }} &rarr;</span>{% endif %}
+            </{{ tag }}>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{%- set st = h.statement -%}
+{% if st.quote or st.body %}
+<section class="home-section home-statement" aria-labelledby="home-statement">
+    <div class="container">
+        <h2 id="home-statement" class="home-label">{{ st.label | default(value="") }}</h2>
+        <div class="home-section__body home-statement__wrap">
+            {% if st.quote %}<blockquote class="home-statement__quote"><p>{{ st.quote | safe }}</p></blockquote>{% endif %}
+            {% if st.body %}<p class="home-statement__body">{{ st.body | safe }}</p>{% endif %}
+            {% if st.link_url %}<a class="home-more" href="{% if st.link_url is starting_with('/') %}{{ get_url(path=st.link_url | trim_start_matches(pat='/')) | safe }}{% else %}{{ st.link_url | safe }}{% endif %}">{{ st.link_text | default(value="Read more") }} &rarr;</a>{% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{%- set blog_path = config.extra.blog_section | default(value="") -%}
+{#- get_section has no "required" flag, so check that the section file exists first. -#}
+{%- set blog_file = false -%}
+{%- if blog_path %}{% set blog_file = load_data(path="content/" ~ blog_path, format="plain", required=false) %}{% endif -%}
+{% if blog_file %}
+{%- set blog = get_section(path=blog_path) -%}
+{% if blog.pages | length > 0 %}
+<section class="home-section" aria-labelledby="home-posts">
+    <div class="container">
+        <div class="home-section__head">
+            <h2 id="home-posts" class="home-label">{{ h.posts_label | default(value="Writing") }}</h2>
+            <a class="home-more" href="{{ blog.permalink | safe }}">{{ h.posts_more | default(value="All writing") }} &rarr;</a>
+        </div>
+        <ul class="home-posts home-section__body">
+            {% for post in blog.pages | slice(end=h.posts_count | default(value=4)) %}
+            <li>
+                <a href="{{ post.permalink | safe }}">
+                    {% if post.date %}<time datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format="%Y-%m-%d") }}</time>{% else %}<span></span>{% endif %}
+                    {% if post.extra.category %}<span class="chip">{{ post.extra.category }}</span>{% else %}<span></span>{% endif %}
+                    <span class="home-posts__text"><span class="home-posts__title">{{ post.title }}</span>{% if post.description %}<span class="home-posts__desc">{{ post.description }}</span>{% endif %}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+{% endif %}
+
+{% if h.faq %}
+<section class="home-section" aria-labelledby="home-faq">
+    <div class="container">
+        <h2 id="home-faq" class="home-label">{{ h.faq_label | default(value="Questions, answered") }}</h2>
+        <div class="home-faq home-section__body">
+            {% for item in h.faq %}
+            <details class="home-faq__item">
+                <summary>{{ item.question }}</summary>
+                <p>{{ item.answer | safe }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock content %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var el = document.getElementById(btn.dataset.copy), text = el.textContent;
+        var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); };
+        var select = function () { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, select); else select();
+    });
+});
+</script>
+{% endblock scripts %}

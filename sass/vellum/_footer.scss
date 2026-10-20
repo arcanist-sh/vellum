@@ -1,0 +1,156 @@
+// -----------------------------------------------------------------------------
+// Footer (templates/partials/footer.html): a deeper ground with the silk plasma rising from the bottom edge,
+// a brand column beside link groups, and a full-contrast bottom row with the colour-scheme switch.
+// -----------------------------------------------------------------------------
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 72%, #000);
+  color: var(--text);
+  font-size: 0.95rem;
+
+  > *:not(.site-footer__plasma) { position: relative; z-index: 1; width: min(var(--shell), calc(100% - var(--gutter) * 2)); margin-inline: auto; }
+
+  [data-theme="light"] & { background: color-mix(in srgb, var(--bg) 90%, #4c4f69); }
+}
+
+.site-footer__plasma {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+
+  [data-theme="light"] & { opacity: 0.4; }
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 3rem clamp(2rem, 6vw, 6rem);
+  padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(3rem, 6vw, 4.5rem);
+
+  &.site-footer__grid--solo { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 960px) { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+}
+
+.site-footer__brand { display: flex; flex-direction: column; gap: 1.1rem; }
+
+.site-footer__logo { width: fit-content; color: var(--heading); font-size: 1.5rem; }
+
+.site-footer__about {
+  max-width: 30rem;
+  color: var(--muted);
+  line-height: 1.6;
+  text-wrap: pretty;
+
+  p { margin: 0; }
+  p + p { margin-top: 0.85em; }
+  a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); text-underline-offset: 3px; }
+  a:hover { color: var(--heading); text-decoration-color: currentColor; }
+}
+
+.site-footer__here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.5rem;
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+
+  a { color: var(--text); }
+  a:hover { color: var(--heading); text-decoration: underline; text-underline-offset: 3px; }
+  [aria-current] { color: var(--text); }
+}
+
+.site-footer__here-label { margin-right: 0.35rem; }
+.site-footer__here-label::after { content: ":"; }
+
+.site-footer__groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.75rem 2rem;
+
+  @media (max-width: 1200px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.site-footer__group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+
+    &:hover { color: var(--heading); text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.18em; }
+    &:hover .site-footer__ext { color: currentColor; transform: translate(1px, -1px); }
+  }
+
+  .icon { width: 1rem; height: 1rem; flex: none; }
+}
+
+.site-footer__group-title {
+  margin-bottom: 0.35rem;
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.site-footer__ext { flex: none; width: 0.7rem; height: 0.7rem; margin-left: -0.2rem; color: var(--muted); transition: transform 150ms ease, color 150ms ease; }
+
+// Bottom row over the plasma: full-contrast ink so it reads at any point of the glow.
+.site-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-block: 1.5rem 2rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink-strong) 22%, transparent);
+  color: var(--ink-strong);
+  font-size: 0.82rem;
+
+  a { color: var(--ink-strong); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.site-footer__meta-end { margin-left: auto; @media (max-width: 768px) { margin-left: 0; } }
+
+// Colour-scheme switch (System / Light / Dark). Hidden until its script runs.
+.scheme {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid color-mix(in srgb, var(--ink-strong) 45%, transparent);
+  border-radius: 100px;
+
+  &[hidden] { display: none; }
+
+  button {
+    appearance: none;
+    margin: 0;
+    padding: 0.38rem 0.85rem;
+    border: 0;
+    border-radius: 100px;
+    background: transparent;
+    color: var(--ink-strong);
+    font: 500 0.78rem/1 var(--font-sans);
+    cursor: pointer;
+
+    &:hover { background: color-mix(in srgb, var(--ink-strong) 12%, transparent); }
+    &[aria-pressed="true"] { background: var(--ink-strong); color: var(--ink-ground); }
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  }
+}

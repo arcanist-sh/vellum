@@ -1,0 +1,2 @@
+{#- Header and footer logo. Override with your own templates/partials/brand-lockup.html (an inline SVG with class="brand-lockup__svg" is sized to the header). Default: an optional mark from brand-mark.html, then the brand name as text. -#}
+<span class="brand-lockup"><span class="brand-lockup__mark">{% include "partials/brand-mark.html" %}</span><span class="brand-lockup__text">{% if config.extra.brand %}{{ config.extra.brand }}{% else %}{{ config.title | default(value="") }}{% endif %}</span></span>

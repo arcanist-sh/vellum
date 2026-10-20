@@ -1,0 +1,57 @@
+{#- Site footer: brand column (lockup, about text, "You are here" trail) beside link groups, then a bottom row with
+    the copyright, an optional note and the System / Light / Dark switch. The plasma canvas is drawn by static/js/bg-effects.js. -#}
+{%- set f = config.extra.footer -%}
+<footer class="site-footer">
+    {% if f.plasma | default(value=true) %}<canvas class="site-footer__plasma" data-fx="plasma" aria-hidden="true"></canvas>{% endif %}
+    <div class="site-footer__grid{% if not f.links %} site-footer__grid--solo{% endif %}">
+        <div class="site-footer__brand">
+            <a class="site-footer__logo" href="{{ get_url(path='') | safe }}" aria-label="{{ config.title | default(value='Home') }}, home">{% include "partials/brand-lockup.html" %}</a>
+            {% if f.about %}<div class="site-footer__about">{{ f.about | markdown | safe }}</div>{% elif config.description %}<p class="site-footer__about">{{ config.description }}</p>{% endif %}
+            {% if f.breadcrumb | default(value=true) %}
+            <p class="site-footer__here"><span class="site-footer__here-label">You are here</span>
+                <a href="{{ get_url(path='') | safe }}">Home</a>
+                {%- set crumbs = [] -%}
+                {%- if page %}{% set crumbs = page.ancestors %}{% elif section %}{% set crumbs = section.ancestors %}{% endif -%}
+                {%- for a in crumbs %}{% if a != "_index.md" %}{% set s = get_section(path=a, metadata_only=true) %}<span aria-hidden="true">/</span><a href="{{ s.permalink | safe }}">{{ s.title }}</a>{% endif %}{% endfor -%}
+                {%- if page %}<span aria-hidden="true">/</span><span aria-current="page">{{ page.title }}</span>
+                {%- elif section and section.path != "/" %}<span aria-hidden="true">/</span><span aria-current="page">{{ section.title }}</span>
+                {%- elif not section %}<span aria-hidden="true">/</span><span aria-current="page">Not found</span>{% endif %}
+            </p>
+            {% endif %}
+        </div>
+
+        {% if f.links %}
+        <div class="site-footer__groups">
+            {% for group in f.links %}
+            <nav class="site-footer__group" aria-label="{{ group.title }}">
+                <span class="site-footer__group-title">{{ group.title }}</span>
+                {% for link in group.links | default(value=[]) %}
+                <a href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>
+                    {%- set icon = link.icon | default(value="") -%}
+                    {%- if icon == "github" -%}{% include "partials/icon-github.html" %}
+                    {%- elif icon == "x" -%}{% include "partials/icon-x.html" %}
+                    {%- elif icon == "chat" -%}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    {%- elif icon == "rss" -%}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+                    {%- endif -%}
+                    <span>{{ link.text }}</span>
+                    {%- if link.external %}<svg class="site-footer__ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4"/></svg><span class="visually-hidden"> (external)</span>{% endif -%}
+                </a>
+                {% endfor %}
+            </nav>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="site-footer__meta">
+        <span>&copy; {{ now() | date(format="%Y") }} {% if config.extra.author %}{{ config.extra.author }}{% else %}{{ config.title | default(value="") }}{% endif %}</span>
+        {% if f.note %}<span>{{ f.note | safe }}</span>{% endif %}
+        <div class="scheme site-footer__meta-end" role="group" aria-label="Colour scheme" hidden>
+            <button type="button" data-scheme="auto" aria-pressed="true">System</button>
+            <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+            <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+        </div>
+    </div>
+    {#- Same storage key as the head script in base.html, so the choice survives navigation. -#}
+    <script>(function(){var g=document.querySelector(".scheme");if(!g){return}var k="vellum-scheme",r=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme-setting")||"auto"}function apply(v){r.setAttribute("data-theme",v==="auto"?(mq.matches?"dark":"light"):v);r.setAttribute("data-theme-setting",v)}function paint(){var c=cur();g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-scheme")===c))})}g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){return}var v=b.getAttribute("data-scheme");try{localStorage.setItem(k,v)}catch(e){}apply(v);paint()});mq.addEventListener("change",function(){if(cur()==="auto"){apply("auto")}});g.hidden=false;paint()})();</script>
+</footer>

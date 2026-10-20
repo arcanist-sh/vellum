@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{#- Article layout for pages and blog posts: eyebrow, headline, lead, then an "On this page" rail beside the body.
+    Front matter [extra]: eyebrow, headline, lead, toc (default true), author, category, back_url, back_text.
+    A page inside a section other than the root gets the section's name as eyebrow and a link back to it
+    ("All posts" for dated pages). -#}
+
+{% block body_class %}article-page{% endblock body_class %}
+
+{% block content %}
+{%- set parent_path = page.ancestors | last | default(value="_index.md") -%}
+{%- set parent = false -%}
+{%- if parent_path != "_index.md" %}{% set parent = get_section(path=parent_path, metadata_only=true) %}{% endif -%}
+<article class="article">
+    <div class="container">
+        <header class="article__header">
+            {% if page.extra.eyebrow %}<span class="article__eyebrow">{{ page.extra.eyebrow }}</span>
+            {% elif parent %}<a class="article__eyebrow" href="{{ parent.permalink | safe }}">{{ parent.title }}</a>{% endif %}
+            <h1 class="article__headline">{{ page.extra.headline | default(value=page.title) }}</h1>
+            {% if page.extra.lead %}<p class="article__lead">{{ page.extra.lead | safe }}</p>
+            {% elif page.description and not page.date %}<p class="article__lead">{{ page.description }}</p>{% endif %}
+            {% if page.date %}
+            <p class="article__meta">
+                <time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format="%B %d, %Y") }}</time>
+                {%- if page.extra.author %} · {{ page.extra.author }}{% endif %}
+                {%- if page.extra.category %} · {{ page.extra.category }}{% endif %}
+                {%- if page.reading_time %} · {{ page.reading_time }} min read{% endif %}
+            </p>
+            {% endif %}
+        </header>
+
+        <div class="page-grid">
+            <aside class="article__rail">
+                {% if page.extra.toc | default(value=true) and page.toc | length > 1 %}
+                <nav class="article__toc" aria-label="On this page">
+                    <span class="article__rail-label">On this page</span>
+                    <ol>{% for h in page.toc %}<li><a href="#{{ h.id }}">{{ h.title }}</a></li>{% endfor %}</ol>
+                </nav>
+                {% endif %}
+            </aside>
+            <div class="article__body prose">
+                {{ page.content | safe }}
+            </div>
+        </div>
+
+        <div class="article__cta">
+            {% if page.extra.back_url %}
+            <a class="btn" href="{% if page.extra.back_url is starting_with('/') %}{{ get_url(path=page.extra.back_url | trim_start_matches(pat='/')) | safe }}{% else %}{{ page.extra.back_url | safe }}{% endif %}">{% include "partials/icon-back.html" %}{{ page.extra.back_text | default(value="Back") }}</a>
+            {% elif parent %}
+            <a class="btn" href="{{ parent.permalink | safe }}">{% include "partials/icon-back.html" %}{% if page.extra.back_text %}{{ page.extra.back_text }}{% elif page.date %}All posts{% else %}Back to {{ parent.title }}{% endif %}</a>
+            {% else %}
+            <a class="btn" href="{{ get_url(path='') | safe }}">{% include "partials/icon-back.html" %}{{ page.extra.back_text | default(value="Back to " ~ config.title | default(value="home")) }}</a>
+            {% endif %}
+        </div>
+    </div>
+</article>
+{% endblock content %}

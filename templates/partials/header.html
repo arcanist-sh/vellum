@@ -1,0 +1,57 @@
+{#- Site header: lockup on the left, nav links (with optional dropdowns) and social icons on the right,
+    a menu button and slide-down panel below 768px. Behaviour lives in static/js/nav.js.
+    Link URLs that start with "/" are resolved against base_url; anything else is used as written. -#}
+{%- set cur = current_path | default(value="/") -%}
+{%- set social = config.extra.social -%}
+{%- set links = config.extra.nav_links | default(value=[]) -%}
+<header class="header" role="banner">
+    <a class="header__brand" href="{{ get_url(path='') | safe }}" aria-label="{{ config.title | default(value='Home') }}, home">{% include "partials/brand-lockup.html" %}</a>
+
+    <nav class="header__nav" aria-label="Main">
+        {% for link in links %}
+        {% if link.children %}
+        {%- set_global child_active = false -%}
+        {%- for child in link.children %}{% if child.url is starting_with("/") and child.url != "/" and cur is starting_with(child.url) %}{% set_global child_active = true %}{% endif %}{% endfor %}
+        <div class="header__dropdown">
+            <button type="button" class="header__link header__dropdown-toggle{% if child_active %} active{% endif %}" aria-expanded="false" aria-haspopup="true">
+                {{ link.name }}
+                <svg class="header__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="header__menu">
+                {% for child in link.children %}
+                <a class="header__menu-item" href="{% if child.url is starting_with('/') %}{{ get_url(path=child.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}"{% if child.external %} rel="noopener"{% endif %}>{{ child.name }}{% if child.external %}<span class="ext" aria-hidden="true">&#8599;</span>{% endif %}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <a class="header__link{% if link.url is starting_with('/') and link.url != '/' and cur is starting_with(link.url) %} active{% endif %}" href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>{{ link.name }}</a>
+        {% endif %}
+        {% endfor %}
+    </nav>
+
+    <div class="header__actions">
+        {% if social.github %}<a class="header__icon" href="{{ social.github }}" rel="noopener" aria-label="GitHub" title="GitHub">{% include "partials/icon-github.html" %}</a>{% endif %}
+        {% if social.x %}<a class="header__icon" href="{{ social.x }}" rel="noopener" aria-label="X" title="X">{% include "partials/icon-x.html" %}</a>{% endif %}
+        {% if links | length > 0 %}
+        <button class="header__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
+            <svg class="header__toggle-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <svg class="header__toggle-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        {% endif %}
+    </div>
+
+    {% if links | length > 0 %}
+    <nav class="header__mobile" id="mobile-nav" aria-label="Mobile">
+        {% for link in links %}
+        {% if link.children %}
+        <span class="header__mobile-group">{{ link.name }}</span>
+        {% for child in link.children %}
+        <a class="header__mobile-link header__mobile-link--child" href="{% if child.url is starting_with('/') %}{{ get_url(path=child.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}">{{ child.name }}</a>
+        {% endfor %}
+        {% else %}
+        <a class="header__mobile-link" href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}">{{ link.name }}</a>
+        {% endif %}
+        {% endfor %}
+    </nav>
+    {% endif %}
+</header>

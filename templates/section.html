@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{#- Blog-style index: a title and subtitle, then dated post cards beside a rail with category filters and the feed link.
+    Section front matter: title, description (or extra.subtitle, Markdown), extra.more (card link text),
+    generate_feeds (shows a Feed link), extra.site_feed (link the site-wide feed instead).
+    Posts may set extra.category; the rail offers one filter button per category. Honours paginate_by. -#}
+
+{% block body_class %}index-page{% endblock body_class %}
+
+{% block content %}
+{%- if paginator %}{% set posts = paginator.pages %}{% else %}{% set posts = section.pages %}{% endif -%}
+{%- set_global cats = [] -%}
+{%- for p in posts %}{% if p.extra.category and not p.extra.category in cats %}{% set_global cats = cats | concat(with=p.extra.category) %}{% endif %}{% endfor -%}
+{%- set feed = "" -%}
+{%- set feed_name = config.feed_filenames | first -%}
+{%- if section.generate_feeds %}{% set feed = section.path ~ feed_name %}{% elif section.extra.site_feed and config.generate_feeds %}{% set feed = "/" ~ feed_name %}{% endif -%}
+<section class="blog-index">
+    <div class="container">
+        <header class="blog-index__header">
+            <h1 class="blog-index__title">{{ section.title | default(value="Blog") }}</h1>
+            {% if section.extra.subtitle %}<div class="blog-index__subtitle">{{ section.extra.subtitle | markdown | safe }}</div>
+            {% elif section.description %}<p class="blog-index__subtitle">{{ section.description }}</p>{% endif %}
+        </header>
+
+        <div class="page-grid">
+            <aside class="article__rail blog-index__rail">
+                {% if cats | length > 1 %}
+                <span class="article__rail-label">Filter</span>
+                <nav class="blog-index__filters" aria-label="Filter posts by category" data-post-filters hidden>
+                    <button type="button" class="blog-index__filter is-active" data-filter="all" aria-pressed="true">All</button>
+                    {% for c in cats %}<button type="button" class="blog-index__filter" data-filter="{{ c | slugify }}" aria-pressed="false">{{ c }}</button>{% endfor %}
+                </nav>
+                {% endif %}
+                {% if feed %}
+                <a class="blog-index__feed" href="{{ get_url(path=feed | trim_start_matches(pat='/')) | safe }}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+                    Feed
+                </a>
+                {% endif %}
+            </aside>
+            <div class="article__main">
+                {% if section.content %}<div class="prose blog-index__intro">{{ section.content | safe }}</div>{% endif %}
+                {% if posts | length > 0 %}
+                <ul class="post-list">
+                    {% for post in posts %}
+                    <li{% if post.extra.category %} data-category="{{ post.extra.category | slugify }}"{% endif %}>
+                        <a class="post-card{% if not post.date and not post.extra.category %} post-card--plain{% endif %}" href="{{ post.permalink | safe }}">
+                            <div class="post-card__meta">
+                                {% if post.extra.category %}<span class="chip">{{ post.extra.category }}</span>{% endif %}
+                                {% if post.date %}<time class="post-card__date" datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format="%b %d, %Y") }}</time>{% endif %}
+                            </div>
+                            <h2 class="post-card__title">{{ post.title }}</h2>
+                            {% if post.description %}<p class="post-card__desc">{{ post.description }}</p>{% elif post.summary %}<div class="post-card__desc">{{ post.summary | striptags | truncate(length=220) }}</div>{% endif %}
+                            <span class="post-card__more">{{ section.extra.more | default(value="Read") }} &rarr;</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if paginator and paginator.number_pagers > 1 %}
+                <nav class="pager" aria-label="Pages">
+                    {% if paginator.previous %}<a class="btn" href="{{ paginator.previous | safe }}">&larr; Newer</a>{% endif %}
+                    <span class="pager__count">Page {{ paginator.current_index }} of {{ paginator.number_pagers }}</span>
+                    {% if paginator.next %}<a class="btn" href="{{ paginator.next | safe }}">Older &rarr;</a>{% endif %}
+                </nav>
+                {% endif %}
+                {% elif section.subsections | length > 0 %}
+                <ul class="post-list">
+                    {% for sub in section.subsections %}{% set s = get_section(path=sub, metadata_only=true) %}
+                    <li><a class="post-card post-card--plain" href="{{ s.permalink | safe }}"><h2 class="post-card__title">{{ s.title }}</h2>{% if s.description %}<p class="post-card__desc">{{ s.description }}</p>{% endif %}<span class="post-card__more">Open &rarr;</span></a></li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="blog-index__empty">Nothing here yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock content %}
+
+{% block scripts %}
+<script>
+(function () {
+    var nav = document.querySelector('[data-post-filters]');
+    var items = document.querySelectorAll('.post-list > li');
+    if (!nav || !items.length) return;
+    function apply(filter) {
+        nav.querySelectorAll('[data-filter]').forEach(function (b) {
+            var on = b.getAttribute('data-filter') === filter;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        items.forEach(function (li) { li.hidden = filter !== 'all' && li.getAttribute('data-category') !== filter; });
+    }
+    nav.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-filter]');
+        if (!b) return;
+        var f = b.getAttribute('data-filter');
+        history.replaceState(null, '', f === 'all' ? location.pathname : '#' + f);
+        apply(f);
+    });
+    nav.hidden = false;
+    var h = location.hash.replace('#', '');
+    if (h && nav.querySelector('[data-filter="' + h + '"]')) apply(h);
+})();
+</script>
+{% endblock scripts %}
