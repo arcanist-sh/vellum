@@ -8,7 +8,8 @@
 A [Zola](https://www.getzola.org) theme for project sites and writing: quiet monochrome pages on
 Catppuccin neutrals, large display headlines, a rail-and-body grid, one accent colour, and a slowly
 moving WebGL plasma in the footer. It is the design of [arcanist.sh](https://arcanist.sh), extracted
-so other sites can use it. The screenshots below show a demo site for a fictional project.
+so other sites can use it. The screenshots below show the demo site in this repository, for a
+fictional project; run `zola serve` in a clone to see it.
 
 ![vellum home page, dark mode](screenshots/home-dark.png)
 
@@ -72,7 +73,8 @@ generate_feeds = true      # adds a Feed link to the index
 +++
 ```
 
-The theme is built and tested with Zola 0.22.
+The theme is built and tested with Zola 0.22. Zola 0.23 changed the template engine, and vellum
+does not support it yet.
 
 ## Configuration
 
