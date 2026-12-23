@@ -1,4 +1,9 @@
-# vellum
+<a href="https://arcanist.sh">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+    <img src=".github/assets/banner-light.png" alt="vellum, a Zola theme: the design of arcanist.sh, for your own site.">
+  </picture>
+</a>
 
 A [Zola](https://www.getzola.org) theme for project sites and writing: quiet monochrome pages on
 Catppuccin neutrals, large display headlines, a rail-and-body grid, one accent colour, and a slowly
