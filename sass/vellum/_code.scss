@@ -103,17 +103,19 @@ pre {
   @media (hover: none) { opacity: 1; }
 }
 
-// Syntax colours (scope classes)
+// Syntax colours. Zola 0.23 names highlight classes by colour, so vellum ships a token theme
+// (highlight/vellum.json) with one placeholder colour per token kind: z-1 comment, z-2 string,
+// z-3 keyword, z-4 function, z-5 type or constant, z-6 number, z-7 punctuation. The colours
+// themselves come from the custom properties below, which follow the scheme and the accent.
 pre code {
   span { font-style: normal !important; }
-  .z-comment { color: var(--tk-cmt) !important; }
-  .z-string { color: var(--tk-str) !important; }
-  .z-keyword, .z-storage { color: var(--tk-kw) !important; }
-  .z-entity.z-name.z-function { color: var(--tk-cmd) !important; font-weight: 500; }
-  .z-entity.z-name.z-type, .z-entity.z-name.z-tag, .z-support, .z-constant { color: var(--tk-type) !important; }
-  .z-constant.z-numeric { color: var(--tk-num) !important; }
-  .z-punctuation { color: var(--tk-punct) !important; }
-  .z-variable, .z-source { color: inherit; }
+  .z-1 { color: var(--tk-cmt); }
+  .z-2 { color: var(--tk-str); }
+  .z-3 { color: var(--tk-kw); }
+  .z-4 { color: var(--tk-cmd); font-weight: 500; }
+  .z-5 { color: var(--tk-type); }
+  .z-6 { color: var(--tk-num); }
+  .z-7 { color: var(--tk-punct); }
 }
 
 // Inline code: a neutral chip

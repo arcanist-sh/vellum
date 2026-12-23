@@ -23,7 +23,7 @@
         {% if h.actions %}
         <div class="home-hero__actions">
             {% for a in h.actions %}
-            <a class="btn{% if a.primary %} btn--primary{% endif %}" href="{% if a.url is starting_with('/') %}{{ get_url(path=a.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ a.url | safe }}{% endif %}"{% if a.external %} rel="noopener"{% endif %}>{{ a.text }}</a>
+            <a class="btn{% if a.primary %} btn--primary{% endif %}" href="{% if a.url is starting_with(pat='/') %}{{ get_url(path=a.url | trim_start(pat='/')) | safe }}{% else %}{{ a.url | safe }}{% endif %}"{% if a.external %} rel="noopener"{% endif %}>{{ a.text }}</a>
             {% endfor %}
         </div>
         {% endif %}
@@ -52,7 +52,7 @@
         <div class="home-cards home-section__body{% if h.cards | length == 1 %} home-cards--one{% elif h.cards | length >= 3 %} home-cards--three{% endif %}">
             {% for card in h.cards %}
             {%- set tag = "div" %}{% if card.url %}{% set tag = "a" %}{% endif -%}
-            <{{ tag }} class="home-card"{% if card.url %} href="{% if card.url is starting_with('/') %}{{ get_url(path=card.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ card.url | safe }}{% endif %}"{% endif %}{% if card.accent %} style="--card: {{ card.accent }}"{% endif %}>
+            <{{ tag }} class="home-card"{% if card.url %} href="{% if card.url is starting_with(pat='/') %}{{ get_url(path=card.url | trim_start(pat='/')) | safe }}{% else %}{{ card.url | safe }}{% endif %}"{% endif %}{% if card.accent %} style="--card: {{ card.accent }}"{% endif %}>
                 {% if card.name or card.icon %}<span class="home-card__name">{% if card.icon %}{{ card.icon | safe }}{% endif %}{% if card.name %}<span>{{ card.name }}</span>{% endif %}</span>{% endif %}
                 {% if card.title %}<h3 class="home-card__title">{{ card.title }}</h3>{% endif %}
                 {% if card.description %}<p class="home-card__desc">{{ card.description | safe }}</p>{% endif %}
@@ -73,7 +73,7 @@
         <div class="home-section__body home-statement__wrap">
             {% if st.quote %}<blockquote class="home-statement__quote"><p>{{ st.quote | safe }}</p></blockquote>{% endif %}
             {% if st.body %}<p class="home-statement__body">{{ st.body | safe }}</p>{% endif %}
-            {% if st.link_url %}<a class="home-more" href="{% if st.link_url is starting_with('/') %}{{ get_url(path=st.link_url | trim_start_matches(pat='/')) | safe }}{% else %}{{ st.link_url | safe }}{% endif %}">{{ st.link_text | default(value="Read more") }} &rarr;</a>{% endif %}
+            {% if st.link_url %}<a class="home-more" href="{% if st.link_url is starting_with(pat='/') %}{{ get_url(path=st.link_url | trim_start(pat='/')) | safe }}{% else %}{{ st.link_url | safe }}{% endif %}">{{ st.link_text | default(value="Read more") }} &rarr;</a>{% endif %}
         </div>
     </div>
 </section>
@@ -93,7 +93,7 @@
             <a class="home-more" href="{{ blog.permalink | safe }}">{{ h.posts_more | default(value="All writing") }} &rarr;</a>
         </div>
         <ul class="home-posts home-section__body">
-            {% for post in blog.pages | slice(end=h.posts_count | default(value=4)) %}
+            {% for post in blog.pages[:h.posts_count | default(value=4)] %}
             <li>
                 <a href="{{ post.permalink | safe }}">
                     {% if post.date %}<time datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format="%Y-%m-%d") }}</time>{% else %}<span></span>{% endif %}

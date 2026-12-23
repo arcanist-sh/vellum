@@ -12,9 +12,9 @@
     <script>(function(){var r=document.documentElement,s="{{ scheme }}";try{var v=localStorage.getItem("vellum-scheme");if(v==="light"||v==="dark"||v==="auto"){s=v}}catch(e){}r.setAttribute("data-theme-setting",s);r.setAttribute("data-theme",s==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):s)})();</script>
 
     {%- set site_title = config.title | default(value="") %}
-    <title>{% block title %}{% if page.title %}{{ page.title }} | {{ site_title }}{% elif section.title and section.path != "/" %}{{ section.title }} | {{ site_title }}{% else %}{{ site_title }}{% endif %}{% endblock title %}</title>
+    <title>{% block title %}{% if page?.title %}{{ page?.title }} | {{ site_title }}{% elif section?.title and section?.path != "/" %}{{ section?.title }} | {{ site_title }}{% else %}{{ site_title }}{% endif %}{% endblock title %}</title>
     {%- set desc = config.description | default(value="") -%}
-    {%- if page.description %}{% set desc = page.description %}{% elif section.description %}{% set desc = section.description %}{% endif %}
+    {%- if page?.description %}{% set desc = page?.description %}{% elif section?.description %}{% set desc = section?.description %}{% endif %}
     {% if desc %}<meta name="description" content="{{ desc }}">{% endif %}
     {% if x.author %}<meta name="author" content="{{ x.author }}">{% endif %}
     {% if x.keywords %}<meta name="keywords" content="{{ x.keywords }}">{% endif %}
@@ -22,18 +22,18 @@
 
     <meta property="og:type" content="{% if page %}article{% else %}website{% endif %}">
     <meta property="og:site_name" content="{{ site_title }}">
-    <meta property="og:title" content="{% if page.title %}{{ page.title }}{% elif section.title %}{{ section.title }}{% else %}{{ site_title }}{% endif %}">
+    <meta property="og:title" content="{% if page?.title %}{{ page?.title }}{% elif section?.title %}{{ section?.title }}{% else %}{{ site_title }}{% endif %}">
     {% if desc %}<meta property="og:description" content="{{ desc }}">{% endif %}
     {% if current_url %}<meta property="og:url" content="{{ current_url | safe }}">{% endif %}
     {%- set og = x.og_image | default(value="") -%}
-    {%- if page.extra.og_image %}{% set og = page.extra.og_image %}{% elif section.extra.og_image %}{% set og = section.extra.og_image %}{% endif %}
+    {%- if page?.extra?.og_image %}{% set og = page?.extra?.og_image %}{% elif section?.extra?.og_image %}{% set og = section?.extra?.og_image %}{% endif %}
     {% if og %}
     <meta property="og:image" content="{{ get_url(path=og) | safe }}">
     {% if x.og_image_alt %}<meta property="og:image:alt" content="{{ x.og_image_alt }}">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
     {% endif %}
     {% if x.twitter_site %}<meta name="twitter:site" content="{{ x.twitter_site }}">{% endif %}
-    {% if page.date %}<meta property="article:published_time" content="{{ page.date | date(format='%Y-%m-%d') }}">{% endif %}
+    {% if page?.date %}<meta property="article:published_time" content="{{ page?.date | date(format='%Y-%m-%d') }}">{% endif %}
 
     {% if x.favicon %}<link rel="icon" href="{{ get_url(path=x.favicon) | safe }}" sizes="48x48">{% endif %}
     {% if x.favicon_svg %}<link rel="icon" type="image/svg+xml" href="{{ get_url(path=x.favicon_svg) | safe }}">{% endif %}
@@ -41,7 +41,7 @@
     {% if x.webmanifest %}<link rel="manifest" href="{{ get_url(path=x.webmanifest) | safe }}">{% endif %}
     {% if x.theme_color %}<meta name="theme-color" content="{{ x.theme_color }}">{% endif %}
     {% if config.generate_feeds %}{% for feed in config.feed_filenames %}
-    <link rel="alternate" type="{% if feed is ending_with('rss.xml') %}application/rss+xml{% else %}application/atom+xml{% endif %}" title="{{ site_title }}" href="{{ get_url(path=feed) | safe }}">
+    <link rel="alternate" type="{% if feed is ending_with(pat='rss.xml') %}application/rss+xml{% else %}application/atom+xml{% endif %}" title="{{ site_title }}" href="{{ get_url(path=feed) | safe }}">
     {% endfor %}{% endif %}
 
     {%- set fonts = x.font_stylesheets | default(value=[]) %}
@@ -60,17 +60,17 @@
 
     <script type="application/ld+json">{{ "{" | safe }}
         "@context": "https://schema.org",
-        {% if page and page.date -%}
+        {% if page and page?.date -%}
         "@type": "BlogPosting",
-        "headline": {{ page.title | json_encode | safe }},
-        "datePublished": "{{ page.date | date(format='%Y-%m-%d') }}",
-        {% if page.updated %}"dateModified": "{{ page.updated | date(format='%Y-%m-%d') }}",{% endif %}
-        "author": {"@type": "{% if page.extra.author %}Person{% else %}Organization{% endif %}", "name": {% if page.extra.author %}{{ page.extra.author | json_encode | safe }}{% elif x.author %}{{ x.author | json_encode | safe }}{% else %}{{ site_title | json_encode | safe }}{% endif %}},
-        "url": "{{ page.permalink | safe }}"
+        "headline": {{ page?.title | json_encode | safe }},
+        "datePublished": "{{ page?.date | date(format='%Y-%m-%d') }}",
+        {% if page?.updated %}"dateModified": "{{ page?.updated | date(format='%Y-%m-%d') }}",{% endif %}
+        "author": {"@type": "{% if page?.extra?.author %}Person{% else %}Organization{% endif %}", "name": {% if page?.extra?.author %}{{ page?.extra?.author | json_encode | safe }}{% elif x.author %}{{ x.author | json_encode | safe }}{% else %}{{ site_title | json_encode | safe }}{% endif %}},
+        "url": "{{ page?.permalink | safe }}"
         {%- elif page -%}
         "@type": "WebPage",
-        "name": {{ page.title | json_encode | safe }},
-        "url": "{{ page.permalink | safe }}"
+        "name": {{ page?.title | json_encode | safe }},
+        "url": "{{ page?.permalink | safe }}"
         {%- else -%}
         "@type": "WebSite",
         "name": {{ site_title | json_encode | safe }},

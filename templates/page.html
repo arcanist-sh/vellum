@@ -44,7 +44,7 @@
 
         <div class="article__cta">
             {% if page.extra.back_url %}
-            <a class="btn" href="{% if page.extra.back_url is starting_with('/') %}{{ get_url(path=page.extra.back_url | trim_start_matches(pat='/')) | safe }}{% else %}{{ page.extra.back_url | safe }}{% endif %}">{% include "partials/icon-back.html" %}{{ page.extra.back_text | default(value="Back") }}</a>
+            <a class="btn" href="{% if page.extra.back_url is starting_with(pat='/') %}{{ get_url(path=page.extra.back_url | trim_start(pat='/')) | safe }}{% else %}{{ page.extra.back_url | safe }}{% endif %}">{% include "partials/icon-back.html" %}{{ page.extra.back_text | default(value="Back") }}</a>
             {% elif parent %}
             <a class="btn" href="{{ parent.permalink | safe }}">{% include "partials/icon-back.html" %}{% if page.extra.back_text %}{{ page.extra.back_text }}{% elif page.date %}All posts{% else %}Back to {{ parent.title }}{% endif %}</a>
             {% else %}

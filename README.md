@@ -8,7 +8,9 @@
 A [Zola](https://www.getzola.org) theme for project sites and writing: quiet monochrome pages on
 Catppuccin neutrals, large display headlines, a rail-and-body grid, one accent colour, and a slowly
 moving WebGL plasma in the footer. It is the design of [arcanist.sh](https://arcanist.sh), extracted
-so other sites can use it. The screenshots below show a demo site for a fictional project.
+so other sites can use it. The screenshots below show the demo site in this repository, for a
+fictional project, [live here](https://arcanist-sh.github.io/vellum/); run `zola serve` in a clone to
+see it locally.
 
 ![vellum home page, dark mode](screenshots/home-dark.png)
 
@@ -51,12 +53,11 @@ Then enable it in `config.toml`:
 theme = "vellum"
 compile_sass = true
 
-# Recommended: emit highlighting classes so code follows the theme's palette and the scheme switch.
+# Recommended: vellum's token theme, so code follows the theme's palette and the scheme switch.
 [markdown.highlighting]
-enabled = true
 style = "class"
-light_theme = "catppuccin-latte"
-dark_theme = "catppuccin-mocha"
+theme = "vellum"
+extra_themes = ["themes/vellum/highlight/vellum.json"]
 ```
 
 The home page is `templates/index.html` and needs no front matter. Pages use `page.html` and
@@ -72,7 +73,8 @@ generate_feeds = true      # adds a Feed link to the index
 +++
 ```
 
-The theme is built and tested with Zola 0.22.
+The theme is built and tested with Zola 0.23. Zola 0.23 changed the template engine, so this
+version does not run on Zola 0.22 or older.
 
 ## Configuration
 

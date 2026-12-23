@@ -10,8 +10,7 @@
     <nav class="header__nav" aria-label="Main">
         {% for link in links %}
         {% if link.children %}
-        {%- set_global child_active = false -%}
-        {%- for child in link.children %}{% if child.url is starting_with("/") and child.url != "/" and cur is starting_with(child.url) %}{% set_global child_active = true %}{% endif %}{% endfor %}
+        {%- set child_active = [child for child in link.children if child.url is starting_with(pat="/") and child.url != "/" and cur is starting_with(pat=child.url)] | length > 0 -%}
         <div class="header__dropdown">
             <button type="button" class="header__link header__dropdown-toggle{% if child_active %} active{% endif %}" aria-expanded="false" aria-haspopup="true">
                 {{ link.name }}
@@ -19,12 +18,12 @@
             </button>
             <div class="header__menu">
                 {% for child in link.children %}
-                <a class="header__menu-item" href="{% if child.url is starting_with('/') %}{{ get_url(path=child.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}"{% if child.external %} rel="noopener"{% endif %}>{{ child.name }}{% if child.external %}<span class="ext" aria-hidden="true">&#8599;</span>{% endif %}</a>
+                <a class="header__menu-item" href="{% if child.url is starting_with(pat='/') %}{{ get_url(path=child.url | trim_start(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}"{% if child.external %} rel="noopener"{% endif %}>{{ child.name }}{% if child.external %}<span class="ext" aria-hidden="true">&#8599;</span>{% endif %}</a>
                 {% endfor %}
             </div>
         </div>
         {% else %}
-        <a class="header__link{% if link.url is starting_with('/') and link.url != '/' and cur is starting_with(link.url) %} active{% endif %}" href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>{{ link.name }}</a>
+        <a class="header__link{% if link.url is starting_with(pat='/') and link.url != '/' and cur is starting_with(pat=link.url) %} active{% endif %}" href="{% if link.url is starting_with(pat='/') %}{{ get_url(path=link.url | trim_start(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>{{ link.name }}</a>
         {% endif %}
         {% endfor %}
     </nav>
@@ -46,10 +45,10 @@
         {% if link.children %}
         <span class="header__mobile-group">{{ link.name }}</span>
         {% for child in link.children %}
-        <a class="header__mobile-link header__mobile-link--child" href="{% if child.url is starting_with('/') %}{{ get_url(path=child.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}">{{ child.name }}</a>
+        <a class="header__mobile-link header__mobile-link--child" href="{% if child.url is starting_with(pat='/') %}{{ get_url(path=child.url | trim_start(pat='/')) | safe }}{% else %}{{ child.url | safe }}{% endif %}">{{ child.name }}</a>
         {% endfor %}
         {% else %}
-        <a class="header__mobile-link" href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}">{{ link.name }}</a>
+        <a class="header__mobile-link" href="{% if link.url is starting_with(pat='/') %}{{ get_url(path=link.url | trim_start(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}">{{ link.name }}</a>
         {% endif %}
         {% endfor %}
     </nav>
