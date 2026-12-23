@@ -11,10 +11,10 @@
             <p class="site-footer__here"><span class="site-footer__here-label">You are here</span>
                 <a href="{{ get_url(path='') | safe }}">Home</a>
                 {%- set crumbs = [] -%}
-                {%- if page %}{% set crumbs = page.ancestors %}{% elif section %}{% set crumbs = section.ancestors %}{% endif -%}
+                {%- if page %}{% set crumbs = page?.ancestors %}{% elif section %}{% set crumbs = section?.ancestors %}{% endif -%}
                 {%- for a in crumbs %}{% if a != "_index.md" %}{% set s = get_section(path=a, metadata_only=true) %}<span aria-hidden="true">/</span><a href="{{ s.permalink | safe }}">{{ s.title }}</a>{% endif %}{% endfor -%}
-                {%- if page %}<span aria-hidden="true">/</span><span aria-current="page">{{ page.title }}</span>
-                {%- elif section and section.path != "/" %}<span aria-hidden="true">/</span><span aria-current="page">{{ section.title }}</span>
+                {%- if page %}<span aria-hidden="true">/</span><span aria-current="page">{{ page?.title }}</span>
+                {%- elif section and section?.path != "/" %}<span aria-hidden="true">/</span><span aria-current="page">{{ section?.title }}</span>
                 {%- elif not section %}<span aria-hidden="true">/</span><span aria-current="page">Not found</span>{% endif %}
             </p>
             {% endif %}
@@ -26,7 +26,7 @@
             <nav class="site-footer__group" aria-label="{{ group.title }}">
                 <span class="site-footer__group-title">{{ group.title }}</span>
                 {% for link in group.links | default(value=[]) %}
-                <a href="{% if link.url is starting_with('/') %}{{ get_url(path=link.url | trim_start_matches(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>
+                <a href="{% if link.url is starting_with(pat='/') %}{{ get_url(path=link.url | trim_start(pat='/')) | safe }}{% else %}{{ link.url | safe }}{% endif %}"{% if link.external %} rel="noopener"{% endif %}>
                     {%- set icon = link.icon | default(value="") -%}
                     {%- if icon == "github" -%}{% include "partials/icon-github.html" %}
                     {%- elif icon == "x" -%}{% include "partials/icon-x.html" %}

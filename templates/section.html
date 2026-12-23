@@ -8,8 +8,7 @@
 
 {% block content %}
 {%- if paginator %}{% set posts = paginator.pages %}{% else %}{% set posts = section.pages %}{% endif -%}
-{%- set_global cats = [] -%}
-{%- for p in posts %}{% if p.extra.category and not p.extra.category in cats %}{% set_global cats = cats | concat(with=p.extra.category) %}{% endif %}{% endfor -%}
+{%- set cats = [p.extra.category for p in posts if p.extra.category] | unique -%}
 {%- set feed = "" -%}
 {%- set feed_name = config.feed_filenames | first -%}
 {%- if section.generate_feeds %}{% set feed = section.path ~ feed_name %}{% elif section.extra.site_feed and config.generate_feeds %}{% set feed = "/" ~ feed_name %}{% endif -%}
@@ -31,7 +30,7 @@
                 </nav>
                 {% endif %}
                 {% if feed %}
-                <a class="blog-index__feed" href="{{ get_url(path=feed | trim_start_matches(pat='/')) | safe }}">
+                <a class="blog-index__feed" href="{{ get_url(path=feed | trim_start(pat='/')) | safe }}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
                     Feed
                 </a>

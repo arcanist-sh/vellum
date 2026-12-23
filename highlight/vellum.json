@@ -1,0 +1,14 @@
+{
+  "name": "vellum",
+  "type": "dark",
+  "colors": { "editor.foreground": "#080808", "editor.background": "#000000" },
+  "tokenColors": [
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#010101" } },
+    { "scope": ["string", "punctuation.definition.string"], "settings": { "foreground": "#020202" } },
+    { "scope": ["keyword", "storage"], "settings": { "foreground": "#030303" } },
+    { "scope": ["entity.name.function", "support.function"], "settings": { "foreground": "#040404" } },
+    { "scope": ["entity.name.type", "entity.name.tag", "support", "constant"], "settings": { "foreground": "#050505" } },
+    { "scope": ["constant.numeric"], "settings": { "foreground": "#060606" } },
+    { "scope": ["punctuation"], "settings": { "foreground": "#070707" } }
+  ]
+}

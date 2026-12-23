@@ -15,8 +15,8 @@ feed_filenames = ["atom.xml"]
 [markdown]
 [markdown.highlighting]
 style = "class"
-light_theme = "catppuccin-latte"
-dark_theme = "catppuccin-mocha"
+theme = "vellum"                          # vellum's token theme; its stylesheet sets the colours
+extra_themes = ["highlight/vellum.json"]  # on your site: "themes/vellum/highlight/vellum.json"
 
 [extra]
 brand = "acme"                 # header/footer wordmark text; empty = config.title
@@ -130,7 +130,7 @@ question = "Is acme a real project?"
 answer = "No. It is the demo content of the <a href=\"https://github.com/arcanist-sh/vellum\">vellum</a> theme. Replace it with your own."
 [[extra.home.faq]]
 question = "Which Zola version does vellum need?"
-answer = "Zola 0.22 or newer."
+answer = "Zola 0.23 or newer."
 [[extra.home.faq]]
 question = "Can I change the accent colour?"
 answer = "Yes: set <code>extra.accent</code> in <code>config.toml</code>, or override the custom properties in your own <code>sass/main.scss</code>."
