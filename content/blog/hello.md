@@ -10,4 +10,4 @@ author = "The acme authors"
 This is the first post on the acme blog, a placeholder for the vellum theme's demo. It is
 short on purpose: a post needs only a title, a date and some Markdown.
 
-Read the [design notes](/design/) for the longer version.
+Read the [design notes](@/design.md) for the longer version.

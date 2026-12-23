@@ -40,5 +40,5 @@ path              count
 
 ## Next steps
 
-- Read [Configuration](/docs/configuration/) to save sources and queries in `acme.toml`.
-- Read the [design notes](/design/) for why acme indexes on demand.
+- Read [Configuration](@/docs/configuration.md) to save sources and queries in `acme.toml`.
+- Read the [design notes](@/design.md) for why acme indexes on demand.
