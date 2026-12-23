@@ -9,7 +9,8 @@ A [Zola](https://www.getzola.org) theme for project sites and writing: quiet mon
 Catppuccin neutrals, large display headlines, a rail-and-body grid, one accent colour, and a slowly
 moving WebGL plasma in the footer. It is the design of [arcanist.sh](https://arcanist.sh), extracted
 so other sites can use it. The screenshots below show the demo site in this repository, for a
-fictional project; run `zola serve` in a clone to see it.
+fictional project, [live here](https://arcanist-sh.github.io/vellum/); run `zola serve` in a clone to
+see it locally.
 
 ![vellum home page, dark mode](screenshots/home-dark.png)
 
